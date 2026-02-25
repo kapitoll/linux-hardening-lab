@@ -25,9 +25,9 @@ Based on the baseline Nmap scan, the following services were exposed:
 
 **Risk summary (before):**
 
-- The SSH service, if configured with password authentication and permissive policies, is susceptible to brute-force attacks and unauthorized remote access if exposed beyond the lab network. [web:21]
-- The HTTP service over plain HTTP does not provide encryption, so credentials and data would travel in cleartext on an untrusted network, and any vulnerable web application running on this port could be exploited. [web:13]
-- With default firewall settings, any additional services started on the host would likely be reachable by default, increasing the attack surface. [web:13]
+- The SSH service, if configured with password authentication and permissive policies, is susceptible to brute-force attacks and unauthorized remote access if exposed beyond the lab network.
+- The HTTP service over plain HTTP does not provide encryption, so credentials and data would travel in cleartext on an untrusted network, and any vulnerable web application running on this port could be exploited.
+- With default firewall settings, any additional services started on the host would likely be reachable by default, increasing the attack surface.
 
 
 ## Remediation / Hardening
@@ -36,23 +36,23 @@ After reviewing the baseline scan results, I applied a series of hardening steps
 
 **Patching and updates**
 
-- Ran 'sudo apt update && sudo apt upgrade -y' to bring the operating system and installed packages up to date, reducing exposure to known vulnerablities in the SSH server, web server, and underlying libraries. [web:13]
+- Ran 'sudo apt update && sudo apt upgrade -y' to bring the operating system and installed packages up to date, reducing exposure to known vulnerablities in the SSH server, web server, and underlying libraries.
 
 **SSH hardening**
 
-- Edited '/etc/ssh/sshd_config' to disable direct root login ('PermitRootLogin no'), disable password-based authentication ('PasswordAuthentication no'), prevent empty passwords, and restrict SSH access to a specific user account via 'AllowUsers'. [web:21]
-- Restarted the SSH service with 'sudo systemctl restart ssh' to apply the new policies. [web:21]
+- Edited '/etc/ssh/sshd_config' to disable direct root login ('PermitRootLogin no'), disable password-based authentication ('PasswordAuthentication no'), prevent empty passwords, and restrict SSH access to a specific user account via 'AllowUsers'.
+- Restarted the SSH service with 'sudo systemctl restart ssh' to apply the new policies.
 - These changes enforce key-based authentication and least privilege for remote administrative access.
 
 **Firewall configuration**
 
-- Enabled the uncomplicated firewall (ufw) and set a default-deny inbound policy with 'sudo ufw default deny incoming' and 'sudo ufw default allow outgoing'. [web:13]
-- Explicitly allowed only required services using 'sudo ufw allow 22/tcp' (SSH) and 'sudo ufw allow 80/tcp' (HTTP), then activated the firewall with 'sudo ufw enable'. [web:13]
+- Enabled the uncomplicated firewall (ufw) and set a default-deny inbound policy with 'sudo ufw default deny incoming' and 'sudo ufw default allow outgoing'.
+- Explicitly allowed only required services using 'sudo ufw allow 22/tcp' (SSH) and 'sudo ufw allow 80/tcp' (HTTP), then activated the firewall with 'sudo ufw enable'.
 - This ensures that only intended management and web ports are reachable, blocking any other unsolicited inbound connections by default.
 
 **File permission tightening**
 
-- Created a sample log file in '/var/log' and inititally set overly permissive permissions to simulate a misconfiguration, then corrected ownership with 'chown' and restricted access using 'chmod 640' so only root and the appropriate group can read it. [web:13]
+- Created a sample log file in '/var/log' and inititally set overly permissive permissions to simulate a misconfiguration, then corrected ownership with 'chown' and restricted access using 'chmod 640' so only root and the appropriate group can read it.
 - This demonstrates proper handling of potentially sensitive files and reduces the risk of information disclosure through world-readable logs. 
 
 ## Results (after hardening)
